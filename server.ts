@@ -2920,7 +2920,7 @@ app.get("/api/ai/test-connection", async (req, res) => {
     });
   }
   try {
-    const testResponse = await callAI([{ role: "user", content: "قل: OK" }], { maxTokens: 10 });
+    const testResponse = await callAI("قل: OK", false);
     const elapsed = Date.now() - start;
     res.json({
       connected: true,
@@ -4331,8 +4331,8 @@ Return ONLY valid JSON (no markdown):
 
     // Run both models in parallel
     const [qwenResult, geminiResult] = await Promise.allSettled([
-      callQwen(prompt, { temperature: 0.3, maxTokens: 1000 }),
-      callGemini(prompt, { temperature: 0.3, maxTokens: 1000 })
+      callQwen(prompt, false),
+      callGemini(prompt, false)
     ]);
 
     const reviews: any[] = [];
@@ -5290,7 +5290,8 @@ app.post("/api/github/create-repo", aiLimiter, async (req, res) => {
 // GET /api/marketplace — list with optional domain/search filter
 app.get("/api/marketplace", async (req, res) => {
   try {
-    if (!db) return res.json({ constitutions: [] });
+    let _pool: any; try { _pool = await getPgPool(); } catch { _pool = null; }
+    if (!_pool) return res.json({ constitutions: [] });
     const { domain, search } = req.query as { domain?: string; search?: string };
     let q = `SELECT * FROM marketplace_constitutions`;
     const params: any[] = [];
@@ -5309,7 +5310,8 @@ app.get("/api/marketplace", async (req, res) => {
 // POST /api/marketplace/publish — publish a constitution
 app.post("/api/marketplace/publish", async (req, res) => {
   try {
-    if (!db) return res.status(503).json({ error: "Database unavailable" });
+    let _pool: any; try { _pool = await getPgPool(); } catch { _pool = null; }
+    if (!_pool) return res.status(503).json({ error: "Database unavailable" });
     const { title, description, domain, constitution, author_name, project_name, locale } = req.body;
     if (!title || !constitution) return res.status(400).json({ error: "title and constitution required" });
     const laws = constitution?.laws || [];
@@ -5328,7 +5330,8 @@ app.post("/api/marketplace/publish", async (req, res) => {
 // POST /api/marketplace/fork/:id — increment forks count
 app.post("/api/marketplace/fork/:id", async (req, res) => {
   try {
-    if (!db) return res.json({ success: true });
+    let _pool: any; try { _pool = await getPgPool(); } catch { _pool = null; }
+    if (!_pool) return res.json({ success: true });
     const { id } = req.params;
     await dbQuery(`UPDATE marketplace_constitutions SET forks_count = forks_count + 1 WHERE id = $1`, [id]);
     res.json({ success: true });
@@ -5715,7 +5718,7 @@ Return ONLY valid JSON (no markdown):
   "tipsAr": ["نصيحة 1", "نصيحة 2"],
   "scoreForCorrect": ${difficulty === "beginner" ? 50 : difficulty === "pro" ? 100 : 150}
 }`;
-    const result = await callAI(prompt, 1024, false);
+    const result = await callAI(prompt, false);
     const clean = result.replace(/```json|```/g, "").trim();
     const data = JSON.parse(clean);
     gameChallenges.set(data.id, data);
@@ -5910,7 +5913,8 @@ app.post("/api/ci/validate", async (req, res) => {
     if (!hash) return res.status(400).json({ compliant: false, error: "hash required" });
 
     // Verify hash exists in DB
-    const result = await pool.query(
+    const ciPool = await getPgPool();
+    const result = await ciPool.query(
       "SELECT id, project_id FROM constitutions WHERE hash = $1 LIMIT 1",
       [hash]
     );
@@ -6128,7 +6132,7 @@ app.get("/api/badge/:hash", async (req, res) => {
     let verified = false;
     let projectName = "CAEOS";
     try {
-      const row = await db!.query("SELECT p.name FROM constitutions c JOIN projects p ON c.project_id = p.id WHERE c.hash = $1 LIMIT 1", [hash]);
+      const row = await dbQuery("SELECT p.name FROM constitutions c JOIN projects p ON c.project_id = p.id WHERE c.hash = $1 LIMIT 1", [hash]);
       if (row.rows.length > 0) {
         verified = true;
         projectName = row.rows[0].name;
@@ -6224,12 +6228,8 @@ Language: ${lang}. Keep each segment 2-3 sentences max.
 Return JSON: { "chunks": [ { "speaker": "host"|"expert", "text": "...", "label": "segment topic" }, ... ] }
 Make it engaging, technical but accessible. Focus on the architectural decisions and their implications.`;
 
-    const response = await openai.chat.completions.create({
-      model: "qwen-max",
-      messages: [{ role: "user", content: prompt }],
-      response_format: { type: "json_object" },
-    });
-    const data = JSON.parse(response.choices[0].message.content || "{}");
+    const podcastRaw = await callAI(prompt, true);
+    const data = JSON.parse(podcastRaw.replace(/```json\n?|\n?```/g, "").trim());
     res.json(data);
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -6253,11 +6253,7 @@ Key Decisions: ${decisions?.slice(0, 3).map((d: any) => d.answer || "").join("; 
 Format with sections: ## Summary, ## Changes, ## Constitutional Compliance, ## Testing, ## Checklist.
 Use GitHub markdown. Be specific and professional. Include checkboxes in the checklist.`;
 
-    const response = await openai.chat.completions.create({
-      model: "qwen-max",
-      messages: [{ role: "user", content: prompt }],
-    });
-    const prDescription = response.choices[0].message.content || "";
+    const prDescription = await callAI(prompt, false);
     res.json({ prDescription });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -6291,12 +6287,8 @@ Generate 4-5 ADRs. Return JSON:
   ]
 }`;
 
-    const response = await openai.chat.completions.create({
-      model: "qwen-max",
-      messages: [{ role: "user", content: prompt }],
-      response_format: { type: "json_object" },
-    });
-    const data = JSON.parse(response.choices[0].message.content || "{}");
+    const adrRaw = await callAI(prompt, true);
+    const data = JSON.parse(adrRaw.replace(/```json\n?|\n?```/g, "").trim());
     res.json(data);
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -6333,12 +6325,8 @@ Identify 5-7 technical debt items. Return JSON:
   ]
 }`;
 
-    const response = await openai.chat.completions.create({
-      model: "qwen-max",
-      messages: [{ role: "user", content: prompt }],
-      response_format: { type: "json_object" },
-    });
-    const data = JSON.parse(response.choices[0].message.content || "{}");
+    const debtRaw = await callAI(prompt, true);
+    const data = JSON.parse(debtRaw.replace(/```json\n?|\n?```/g, "").trim());
     res.json(data);
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -6366,11 +6354,7 @@ Hash: ${constitution?.hash?.slice(0, 16) || "N/A"}
 Write a comprehensive README.md with: badges, description, features, installation, usage, architecture, constitutional laws section, contributing, license.
 Use GitHub markdown. Make it professional and well-structured. Include relevant emojis.`;
 
-    const response = await openai.chat.completions.create({
-      model: "qwen-max",
-      messages: [{ role: "user", content: prompt }],
-    });
-    const readme = response.choices[0].message.content || "";
+    const readme = await callAI(prompt, false);
     res.json({ readme });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -6412,7 +6396,7 @@ Your mission:
 - Analyze tensions between laws
 - Answer in clear English`;
 
-    const answer = await callAI(systemPrompt, question);
+    const answer = await callAI(systemPrompt + "\n\nUser Question: " + question, false);
     res.json({ answer });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -6440,7 +6424,7 @@ Return ONLY valid JSON:
 }
 Exactly 4 laws. No markdown. Only JSON.`;
 
-  const raw = await callAI(systemPrompt, content);
+  const raw = await callAI(systemPrompt + "\n\nContent to analyze:\n" + content, false);
   const jsonMatch = raw.match(/\{[\s\S]*\}/);
   if (!jsonMatch) return [];
   const parsed = JSON.parse(jsonMatch[0]);

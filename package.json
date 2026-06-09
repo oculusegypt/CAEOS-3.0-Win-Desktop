@@ -1,8 +1,8 @@
 {
-  "name": "caeos-3.0-win",
-  "productName": "CAEOS-3.0-Win",
+  "name": "caeos-4.0",
+  "productName": "CAEOS",
   "private": true,
-  "version": "2.0.0",
+  "version": "4.0.0",
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
@@ -13,6 +13,10 @@
     "start": "node dist/server.cjs",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js dist-electron",
+    "test": "vitest run",
+    "test:ui": "vitest --ui",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
     "lint": "tsc --noEmit",
     "electron:dev": "NODE_ENV=development electron .",
     "electron:build": "npm run build:desktop && electron-builder --config electron-builder.json",
@@ -45,9 +49,12 @@
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "ws": "^8.21.0",
-    "zod": "^4.4.3"
+    "zod": "^4.4.3",
+    "zustand": "^5.0.14"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
     "@types/compression": "^1.8.1",
     "@types/d3": "^7.4.3",
     "@types/express": "^4.17.21",
@@ -55,13 +62,16 @@
     "@types/node": "^22.14.0",
     "@types/react": "^19.2.15",
     "@types/react-dom": "^19.2.3",
+    "@vitest/ui": "^4.1.8",
     "autoprefixer": "^10.4.21",
     "electron": "^41.7.1",
     "electron-builder": "^26.15.0",
     "esbuild": "^0.25.12",
+    "jsdom": "^29.1.1",
     "tailwindcss": "^4.3.0",
     "tsx": "^4.22.3",
     "typescript": "~5.8.2",
-    "vite": "^6.4.2"
+    "vite": "^6.4.2",
+    "vitest": "^4.1.8"
   }
 }

@@ -1,1 +1,2 @@
-- [CAEOS v4.0 Architecture](caeos-v4-architecture.md) — v4.0 upgrade: 12-phase pipeline, 7 new components, Constitutional Auditor 2.0 with evidence records.
+- [CAEOS v4.0 Architecture](caeos-v4-architecture.md) — callAI/server.ts signatures, App.tsx lazy import pattern, Electron ports, component wiring conventions
+- [CAEOS Test Suite](caeos-tests.md) — Vitest config, 6 test suites (91 tests), BlueprintFile requires `snippet` field — critical for mock data

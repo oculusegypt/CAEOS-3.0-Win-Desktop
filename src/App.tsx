@@ -124,6 +124,7 @@ const PRDescModal         = lazy(() => import("./components/PRDescModal").then(m
 const ADRModal            = lazy(() => import("./components/ADRModal").then(m => ({ default: m.ADRModal })));
 const GovernanceLawPanel  = lazy(() => import("./components/GovernanceLawPanel").then(m => ({ default: m.GovernanceLawPanel })));
 const AutonomousExecutionMode = lazy(() => import("./components/AutonomousExecutionMode").then(m => ({ default: m.AutonomousExecutionMode })));
+const SystemMetricsDashboard  = lazy(() => import("./components/SystemMetricsDashboard").then(m => ({ default: m.SystemMetricsDashboard })));
 const READMEModal         = lazy(() => import("./components/READMEModal").then(m => ({ default: m.READMEModal })));
 const ConstitutionCoach   = lazy(() => import("./components/ConstitutionCoach").then(m => ({ default: m.default })));
 const BadgeModal          = lazy(() => import("./components/BadgeModal").then(m => ({ default: m.default })));
@@ -236,6 +237,7 @@ export default function App() {
   const [conflictData, setConflictData] = useState<any>(null);
   const [showGovLaw, setShowGovLaw] = useState<boolean>(false);
   const [showAutoExec, setShowAutoExec] = useState<boolean>(false);
+  const [showMetrics, setShowMetrics] = useState<boolean>(false);
   const [keysBannerDismissed, setKeysBannerDismissed] = useState<boolean>(() => {
     try { return localStorage.getItem("caeos_keys_banner_dismissed") === "1"; } catch { return false; }
   });
@@ -4769,6 +4771,18 @@ export default function App() {
             projectName={projectName}
             locale={locale}
             onClose={() => setShowAutoExec(false)}
+          />
+        </Suspense>
+      )}
+
+      {/* ── CAEOS v4.0: System Metrics Dashboard ── */}
+      {showMetrics && (
+        <Suspense fallback={null}>
+          <SystemMetricsDashboard
+            blueprint={blueprint}
+            constitution={constitution}
+            locale={locale}
+            onClose={() => setShowMetrics(false)}
           />
         </Suspense>
       )}

@@ -46,8 +46,40 @@ Status: "Passed" | "Warning" | "Review" | "Violation"
 ## JSZip
 jszip + @types/jszip installed. RepositoryGenerationAuthority imports `import JSZip from "jszip"`.
 
-## Plan File
-`DEVELOPMENT_PLAN.md` at project root — full 12-phase status, vulnerability analysis, 15 revolutionary suggestions, 4-version roadmap.
+## Plan Files
+- `DEVELOPMENT_PLAN.md` — original v4.0 plan
+- `DEVELOPMENT_PLAN_V2.md` — updated comprehensive plan with security assessment, measured metrics, 10 revolutionary suggestions, 4-version roadmap, Windows build guide
 
 ## Version Strings
 Header/Hero badge: v4.0 | Footer: v4.0 | Stats: "12 Execution Phases"
+package.json: version `4.0.0`, productName `CAEOS`
+electron/main.cjs About dialog: `4.0.0`
+
+## callAI in server.ts (CRITICAL — do NOT revert)
+`callAI(prompt: string, jsonMode: boolean, streamToRes?)` — second arg boolean ONLY.
+All 5 remaining `openai.chat.completions.create()` calls replaced with `callAI()`.
+For JSON routes: `const raw = await callAI(prompt, true); JSON.parse(raw.replace(/\`\`\`json\n?|\n?\`\`\`/g,"").trim())`
+For text routes: `const text = await callAI(prompt, false);`
+
+## State Variables in App.tsx (v4.0 — full list)
+```
+showHealthEngine, showRepoAuthority, showSecurityLaw, showDevSecOps,
+showQualityLaw, showConflictReport, conflictData,
+showGovLaw, showAutoExec, showMetrics   ← added this session
+```
+
+## Zustand Store
+`src/store/caeos.store.ts` — additive foundation, App.tsx still has 117 useState.
+Persists: locale, theme, projectName, systemType.
+Toast IDs use `Date.now()-${Math.random().toString(36).slice(2,7)}` for uniqueness in fast tests.
+
+## Electron Windows Build
+`electron-builder.json`: win targets = `[nsis, zip]` × x64.
+`build-resources/installer.nsh` — NSIS hooks (Windows 10 check, AppData dir, registry).
+Command: `npm run electron:build:win` → `electron-app/release/CAEOS-v4.0-Setup-x64.exe`
+
+## BlueprintFile Type (CRITICAL for tests)
+`BlueprintFile` requires `snippet: string` field — always include in mock data or TS errors.
+
+## npm scripts added
+`test`, `test:ui`, `test:watch`, `test:coverage` — runs Vitest.

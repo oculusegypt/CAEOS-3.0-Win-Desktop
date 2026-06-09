@@ -249,7 +249,7 @@ function buildMenu() {
               type: "info",
               title: "About CAEOS",
               message: "CAEOS — Constitutional AI Engineering Governance Operating System",
-              detail: `Version: 2.0.0\nPlatform: ${process.platform} ${os.arch()}\nNode: ${process.versions.node}\nElectron: ${process.versions.electron}`,
+              detail: `Version: 4.0.0\nPlatform: ${process.platform} ${os.arch()}\nNode: ${process.versions.node}\nElectron: ${process.versions.electron}\n\nCAEOS v4.0 — 12-Phase Constitutional\nExecution Pipeline`,
               buttons: ["OK"]
             });
           }

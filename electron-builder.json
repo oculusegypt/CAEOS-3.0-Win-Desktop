@@ -12,34 +12,60 @@
     "node_modules/**/*",
     "public/**/*",
     "!node_modules/.cache/**/*",
-    "!**/*.map"
+    "!**/*.map",
+    "!**/*.ts",
+    "!src/**/*"
   ],
   "asar": true,
   "asarUnpack": [
-    "dist/**/*",
+    "dist/server.cjs",
     "node_modules/pg/**/*",
     "node_modules/pg-native/**/*",
+    "node_modules/better-sqlite3/**/*",
     "node_modules/fsevents/**/*"
   ],
   "win": {
     "target": [
-      { "target": "zip", "arch": ["x64"] }
+      { "target": "nsis", "arch": ["x64"] },
+      { "target": "zip",  "arch": ["x64"] }
     ],
-    "icon": "public/icon.ico"
+    "icon": "public/icon.ico",
+    "requestedExecutionLevel": "asInvoker",
+    "artifactName": "CAEOS-v4.0-Setup-${arch}.${ext}"
+  },
+  "nsis": {
+    "oneClick": false,
+    "allowToChangeInstallationDirectory": true,
+    "allowElevation": true,
+    "installerIcon": "public/icon.ico",
+    "uninstallerIcon": "public/icon.ico",
+    "installerHeaderIcon": "public/icon.ico",
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "CAEOS",
+    "include": "build-resources/installer.nsh",
+    "warningsAsErrors": false
   },
   "mac": {
     "target": [
-      { "target": "zip", "arch": ["x64"] }
+      { "target": "dmg", "arch": ["x64", "arm64"] },
+      { "target": "zip", "arch": ["x64", "arm64"] }
     ],
     "icon": "public/icon.icns",
-    "category": "public.app-category.developer-tools"
+    "category": "public.app-category.developer-tools",
+    "artifactName": "CAEOS-v4.0-${arch}.${ext}"
   },
   "linux": {
     "target": [
-      { "target": "AppImage", "arch": ["x64"] }
+      { "target": "AppImage", "arch": ["x64"] },
+      { "target": "deb",      "arch": ["x64"] }
     ],
     "icon": "public/icon.png",
-    "category": "Development"
+    "category": "Development",
+    "artifactName": "CAEOS-v4.0-${arch}.${ext}"
   },
+  "extraResources": [
+    { "from": "public/", "to": "public/", "filter": ["*.ico", "*.icns", "*.png"] }
+  ],
   "publish": null
 }
