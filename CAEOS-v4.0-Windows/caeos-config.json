@@ -1,0 +1,13 @@
+{
+  "_comment": "CAEOS v4.0 — ملف إعداد مفاتيح API | API Keys Configuration",
+  "_instructions": {
+    "ar": "أضف مفاتيح API أدناه. مفتاح واحد على الأقل مطلوب لتشغيل الذكاء الاصطناعي.",
+    "en": "Add your API keys below. At least one AI key is required.",
+    "dashscope": "احصل عليه من: https://dashscope.aliyuncs.com — مجاني وقوي للغاية للعربية",
+    "gemini": "احصل عليه من: https://aistudio.google.com/app/apikey — مجاني"
+  },
+  "dashscopeApiKey": "",
+  "geminiApiKey": "",
+  "elevenLabsKey": "",
+  "googleTtsKey": ""
+}

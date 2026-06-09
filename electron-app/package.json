@@ -1,39 +1,20 @@
 {
-  "name": "caeos-3.0-win",
-  "version": "3.0.0",
-  "description": "CAEOS — Constitutional AI Engineering Governance OS — Desktop",
+  "name": "caeos-4.0-win",
+  "version": "4.0.0",
+  "description": "CAEOS v4.0 — Constitutional AI Engineering Governance OS — Desktop",
   "author": "CAEOS Team",
   "private": true,
   "main": "electron/main.cjs",
   "build": {
-    "appId": "com.caeos.desktop",
+    "appId": "com.caeos.sovereign",
     "productName": "CAEOS",
     "copyright": "Copyright © 2026 CAEOS",
-    "electronVersion": "41.7.1",
+    "electronVersion": "33.4.5",
     "win": {
       "target": [
-        {
-          "target": "nsis",
-          "arch": ["x64"]
-        },
-        {
-          "target": "zip",
-          "arch": ["x64"]
-        }
+        { "target": "zip", "arch": ["x64"] }
       ],
       "icon": "resources/icon.ico"
-    },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "allowElevation": true,
-      "installerIcon": "resources/icon.ico",
-      "uninstallerIcon": "resources/icon.ico",
-      "installerHeaderIcon": "resources/icon.ico",
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "shortcutName": "CAEOS",
-      "include": "resources/installer.nsh"
     },
     "files": [
       "electron/**/*",
@@ -49,7 +30,7 @@
     "asar": false
   },
   "devDependencies": {
-    "electron": "^42.3.3",
+    "electron": "33.4.5",
     "electron-builder": "^26.15.0"
   }
 }

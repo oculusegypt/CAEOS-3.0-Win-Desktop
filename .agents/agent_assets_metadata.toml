@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "jFzTudqgTKadFurxmfbFn"
+uri = "file://CAEOS-v4.0-Windows.zip"
+type = "unspecified"
+title = "CAEOS v4.0 — Windows Portable App (28.8 MB)"

@@ -170,7 +170,7 @@ function showSetupWizard(configPath, onDone) {
     <div class="logo-sub">Constitutional AI Engineering OS</div>
   </div>
 
-  <h2>مرحباً بك في CAEOS v1.5</h2>
+  <h2>مرحباً بك في CAEOS v4.0</h2>
   <p class="desc">
     لتشغيل محرك الذكاء الاصطناعي وتحليل المشاريع، تحتاج إلى مفتاح API واحد على الأقل.
     يمكنك إضافة المفاتيح الآن أو تخطي هذه الخطوة وإضافتها لاحقاً من ملف <code style="color:#00c580">caeos-config.json</code>.
@@ -374,7 +374,7 @@ justify-content:center;height:100vh;font-family:'Segoe UI',sans-serif;color:#00e
 <div class="sub">Constitutional AI Engineering OS</div>
 <div class="bar-wrap"><div class="bar" id="bar"></div></div>
 <div class="status" id="st">جاري تحميل السيرفر...</div>
-<div class="ver">v1.5.0</div>
+<div class="ver">v4.0.0</div>
 <script>
 var steps=[
   [800,'تحميل المكتبات...',15],
@@ -406,7 +406,7 @@ function createMainWindow() {
   mainWindow = new BrowserWindow({
     width: 1440, height: 900,
     minWidth: 1100, minHeight: 700,
-    title: 'CAEOS — Constitutional AI Engineering OS',
+    title: 'CAEOS v4.0 — Constitutional AI Engineering Governance OS',
     backgroundColor: '#0a0d14',
     webPreferences: { contextIsolation: true, nodeIntegration: false },
     show: false,
@@ -429,8 +429,8 @@ function createMainWindow() {
 function buildMenu() {
   return Menu.buildFromTemplate([
     { label: 'CAEOS', submenu: [
-      { label: 'CAEOS v1.5', click: function() {
-        dialog.showMessageBox({ title: 'CAEOS', message: 'CAEOS v1.5.0\nConstitutional AI Engineering OS\nيعمل محلياً بالكامل على جهازك.' });
+      { label: 'حول CAEOS v4.0', click: function() {
+        dialog.showMessageBox({ title: 'CAEOS v4.0', message: 'CAEOS v4.0.0\nConstitutional AI Engineering Governance OS\n\n— 12-Phase Execution Pipeline\n— Constitutional Auditor 2.0\n— Governance Law Engine\n— Autonomous Execution Mode\n\nيعمل محلياً بالكامل على جهازك.' });
       }},
       { type: 'separator' },
       { label: 'إعداد مفاتيح API', click: function() {
