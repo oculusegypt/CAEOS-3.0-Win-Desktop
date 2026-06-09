@@ -1,0 +1,21 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Electron App build outputs
+electron-app/release/
+electron-app/dist-frontend/
+electron-app/dist-server/
+electron-app/node_modules/
+electron-app/electron-app/
+
+# Local state and secrets
+.local/
+.replit
+caeos-settings.json
+electron-app/caeos-config.json
