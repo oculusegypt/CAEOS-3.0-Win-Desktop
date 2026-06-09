@@ -1,0 +1,1 @@
+- [CAEOS v4.0 Architecture](caeos-v4-architecture.md) — v4.0 upgrade: 12-phase pipeline, 7 new components, Constitutional Auditor 2.0 with evidence records.

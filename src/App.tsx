@@ -127,6 +127,14 @@ const ConstitutionCoach   = lazy(() => import("./components/ConstitutionCoach").
 const BadgeModal          = lazy(() => import("./components/BadgeModal").then(m => ({ default: m.default })));
 const ImportConstitution  = lazy(() => import("./components/ImportConstitution").then(m => ({ default: m.default })));
 const LawTemplateLibrary  = lazy(() => import("./components/LawTemplateLibrary").then(m => ({ default: m.default })));
+// ── CAEOS v4.0 New Components ──
+const ArchitecturalHealthEngine = lazy(() => import("./components/ArchitecturalHealthEngine").then(m => ({ default: m.ArchitecturalHealthEngine })));
+const RepositoryGenerationAuthority = lazy(() => import("./components/RepositoryGenerationAuthority").then(m => ({ default: m.RepositoryGenerationAuthority })));
+const SecurityLawPanel    = lazy(() => import("./components/SecurityLawPanel").then(m => ({ default: m.SecurityLawPanel })));
+const DevSecOpsPanel      = lazy(() => import("./components/DevSecOpsPanel").then(m => ({ default: m.DevSecOpsPanel })));
+const QualityLawPanel     = lazy(() => import("./components/QualityLawPanel").then(m => ({ default: m.QualityLawPanel })));
+const ConflictReporter    = lazy(() => import("./components/ConflictReporter").then(m => ({ default: m.ConflictReporter })));
+const ExecutionPipeline12 = lazy(() => import("./components/ExecutionPipeline12").then(m => ({ default: m.ExecutionPipeline12 })));
 
 // ── Moved outside component to prevent recreation on every render ──
 const DEFAULT_SETTINGS = {
@@ -216,6 +224,14 @@ export default function App() {
   const [showBadge, setShowBadge] = useState<boolean>(false);
   const [showImport, setShowImport] = useState<boolean>(false);
   const [showLawTemplates, setShowLawTemplates] = useState<boolean>(false);
+  // ── CAEOS v4.0 State ──
+  const [showHealthEngine, setShowHealthEngine] = useState<boolean>(false);
+  const [showRepoAuthority, setShowRepoAuthority] = useState<boolean>(false);
+  const [showSecurityLaw, setShowSecurityLaw] = useState<boolean>(false);
+  const [showDevSecOps, setShowDevSecOps] = useState<boolean>(false);
+  const [showQualityLaw, setShowQualityLaw] = useState<boolean>(false);
+  const [showConflictReport, setShowConflictReport] = useState<boolean>(false);
+  const [conflictData, setConflictData] = useState<any>(null);
   const [keysBannerDismissed, setKeysBannerDismissed] = useState<boolean>(() => {
     try { return localStorage.getItem("caeos_keys_banner_dismissed") === "1"; } catch { return false; }
   });
@@ -845,7 +861,7 @@ export default function App() {
             <div className="leading-none">
               <div className="flex items-center gap-1.5">
                 <span className="text-[13px] font-bold text-white tracking-tight font-mono">CAEOS</span>
-                <span className="text-[9px] bg-emerald-500/12 text-emerald-400 px-1.5 py-0.5 rounded border border-emerald-500/20 font-mono font-bold tracking-widest uppercase">v1.5</span>
+                <span className="text-[9px] bg-emerald-500/12 text-emerald-400 px-1.5 py-0.5 rounded border border-emerald-500/20 font-mono font-bold tracking-widest uppercase">v4.0</span>
                 <span className="hidden lg:inline text-[9px] text-gray-600 font-mono uppercase tracking-widest">2026</span>
               </div>
               <p className="text-[10px] text-emerald-400/50 mt-0.5 hidden sm:block" style={{fontFamily:"Tajawal,sans-serif", fontWeight:500}}>
@@ -1634,7 +1650,7 @@ export default function App() {
                 {/* Badge */}
                 <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-emerald-500/20 bg-emerald-500/8 text-emerald-400 font-mono text-[11px] mb-5 animate-fade-down shimmer">
                   <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                  <span>{locale === "ar" ? "نظام حوكمة الذكاء الاصطناعي الدستوري  · v1.5" : "Constitutional AI Governance System · v1.5"}</span>
+                  <span>{locale === "ar" ? "نظام حوكمة الذكاء الاصطناعي الدستوري  · v4.0" : "Constitutional AI Governance System · v4.0"}</span>
                   <Sparkles className="h-3 w-3 opacity-70" />
                 </div>
 
@@ -1656,14 +1672,14 @@ export default function App() {
                 {/* Sub headline */}
                 <p className="text-gray-400 text-sm md:text-base leading-relaxed max-w-2xl mx-auto mb-6 animate-fade-up" style={{ animationDelay: "0.1s" }}>
                   {locale === "ar"
-                    ? "خط أنابيب ذكي من 5 مراحل يحول فكرتك الخام إلى مواصفات هندسية كاملة — تحليل، استجواب، قرارات، دستور، وبلوبرنت تقني بكود حقيقي."
-                    : "A 5-stage intelligent pipeline that transforms your raw idea into complete engineering specifications — analysis, interrogation, decisions, constitution, and a real-code blueprint."}
+                    ? "خط أنابيب تنفيذي من 12 مرحلة يحوّل فكرتك إلى مواصفات هندسية كاملة — تحليل، معمارية، دستور، توليد مستودع، أمان، DevSecOps، CI/CD، وتدقيق دستوري مستمر."
+                    : "A 12-phase execution pipeline that transforms your idea into complete engineering specs — intent, architecture, constitution, repo generation, security hardening, DevSecOps, CI/CD, and continuous constitutional auditing."}
                 </p>
 
                 {/* ── Stats Row — Live from /api/stats ── */}
                 <div className="flex flex-wrap items-center justify-center gap-3 mb-7 animate-fade-up" style={{ animationDelay: "0.15s" }}>
                   {[
-                    { value: "5",  labelAr: "مراحل ذكاء اصطناعي", labelEn: "AI Pipeline Stages",  color: "#10b981", icon: "🔗" },
+                    { value: "12", labelAr: "مرحلة تنفيذية", labelEn: "Execution Phases",  color: "#10b981", icon: "🔗" },
                     { value: String(platformStats.total_projects  || previousProjects.length || "0"), labelAr: "مشروع معمّد", labelEn: "Projects Sealed", color: "#06b6d4", icon: "📦" },
                     { value: String(platformStats.total_constitutions || "0"), labelAr: "دستور مُصاغ", labelEn: "Constitutions", color: "#a855f7", icon: "📜" },
                     { value: String(platformStats.total_blueprints || "0"), labelAr: "بلوبرنت تقني", labelEn: "Blueprints", color: "#f59e0b", icon: "🏗️" },
@@ -1721,12 +1737,12 @@ export default function App() {
               <div className="relative z-10 px-6 pb-8">
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 max-w-5xl mx-auto">
                   {[
-                    { icon: "🔍", labelAr: "تحليل النوايا", labelEn: "Intent Analysis", desc: "Stage 1", color: "emerald" },
-                    { icon: "🎯", labelAr: "الاستجواب العميق", labelEn: "Deep Interrogation", desc: "Stage 2", color: "cyan" },
-                    { icon: "⚖️", labelAr: "مجلس القرارات", labelEn: "Decision Council", desc: "Stage 3", color: "blue" },
-                    { icon: "📜", labelAr: "الدستور الهندسي", labelEn: "Constitution", desc: "Stage 4", color: "purple" },
-                    { icon: "🏗️", labelAr: "البلوبرنت التقني", labelEn: "Technical Blueprint", desc: "Stage 5", color: "teal" },
-                    { icon: "🚀", labelAr: "تصدير كامل", labelEn: "Full Export", desc: "ZIP·PDF·GitHub", color: "amber" },
+                    { icon: "🔍", labelAr: "استخراج النية", labelEn: "Intent Extraction", desc: "Phase 1-2", color: "emerald" },
+                    { icon: "📜", labelAr: "الدستور الهندسي", labelEn: "Constitution", desc: "Phase 3-5", color: "cyan" },
+                    { icon: "🏗️", labelAr: "توليد المستودع", labelEn: "Repo Generation", desc: "Phase 6-7", color: "purple" },
+                    { icon: "🔒", labelAr: "قانون الأمان", labelEn: "Security Law", desc: "Phase 8-9", color: "blue" },
+                    { icon: "⚙️", labelAr: "DevSecOps + CI/CD", labelEn: "DevSecOps·CI/CD", desc: "Phase 10-11", color: "teal" },
+                    { icon: "👁️", labelAr: "التدقيق الدستوري", labelEn: "Constitutional Audit", desc: "Phase 12", color: "amber" },
                   ].map((f, i) => (
                     <div
                       key={i}
@@ -2542,6 +2558,36 @@ export default function App() {
                   </div>
                 </div>
               </motion.div>
+
+              {/* ── CAEOS v4.0: Execution Authority Engine Panel ── */}
+              <div className="bg-[#04080f] border border-emerald-900/30 rounded-2xl p-5">
+                <div className="flex items-center gap-2 mb-4">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="text-[9px] font-mono uppercase text-emerald-400 tracking-widest">CAEOS v4.0 — Execution Authority Engines</span>
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+                  {[
+                    { icon: "🏥", labelAr: "محرك الصحة المعمارية", labelEn: "Architectural Health Engine", onClick: () => setShowHealthEngine(true), color: "#10b981" },
+                    { icon: "🏗️", labelAr: "سلطة توليد المستودع", labelEn: "Repo Generation Authority", onClick: () => setShowRepoAuthority(true), color: "#06b6d4" },
+                    { icon: "🔒", labelAr: "قانون الأمان", labelEn: "Security Law", onClick: () => setShowSecurityLaw(true), color: "#ef4444" },
+                    { icon: "⚙️", labelAr: "قانون DevSecOps", labelEn: "DevSecOps Law", onClick: () => setShowDevSecOps(true), color: "#f97316" },
+                    { icon: "🧪", labelAr: "قانون الجودة ≥85%", labelEn: "Quality Law ≥85%", onClick: () => setShowQualityLaw(true), color: "#8b5cf6" },
+                    { icon: "⚡", labelAr: "خط الأنابيب 12 مرحلة", labelEn: "12-Phase Pipeline", onClick: () => document.getElementById("pipeline_tracker")?.scrollIntoView({ behavior: "smooth" }), color: "#f59e0b" },
+                  ].map((btn, i) => (
+                    <button
+                      key={i}
+                      onClick={btn.onClick}
+                      className="flex flex-col items-center gap-1.5 p-3 rounded-xl border transition-all cursor-pointer hover:scale-[1.02] active:scale-[0.98] text-center"
+                      style={{ borderColor: btn.color + "25", background: btn.color + "08" }}
+                    >
+                      <span className="text-xl">{btn.icon}</span>
+                      <span className="text-[9px] font-mono font-bold leading-tight" style={{ color: btn.color }}>
+                        {locale === "ar" ? btn.labelAr : btn.labelEn}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
 
               {/* ── Phase 9B: Architecture Health Score Widget ── */}
               <ErrorBoundary locale={locale} componentName="HealthScoreWidget">
@@ -3892,7 +3938,7 @@ export default function App() {
                 <Shield className="h-4 w-4 text-emerald-400" />
               </div>
               <div>
-                <div className="text-sm font-black text-white font-mono tracking-tight">CAEOS <span className="text-[10px] text-emerald-500/70 font-normal">v1.3</span></div>
+                <div className="text-sm font-black text-white font-mono tracking-tight">CAEOS <span className="text-[10px] text-emerald-500/70 font-normal">v4.0</span></div>
                 <div className="text-[10px] text-gray-600 font-mono">Constitutional AI Engineering OS</div>
               </div>
             </div>
@@ -4614,6 +4660,84 @@ export default function App() {
                 : { laws: [law], hash: "template-" + Date.now(), generatedAt: new Date().toISOString() };
               setConstitution(updatedConst as any);
             }}
+          />
+        </Suspense>
+      )}
+
+      {/* ── CAEOS v4.0: Architectural Health Engine ── */}
+      {showHealthEngine && (
+        <Suspense fallback={null}>
+          <ArchitecturalHealthEngine
+            blueprint={blueprint}
+            constitution={constitution}
+            forecast={forecast}
+            locale={locale}
+            onClose={() => setShowHealthEngine(false)}
+          />
+        </Suspense>
+      )}
+
+      {/* ── CAEOS v4.0: Repository Generation Authority ── */}
+      {showRepoAuthority && (
+        <Suspense fallback={null}>
+          <RepositoryGenerationAuthority
+            blueprint={blueprint}
+            constitution={constitution}
+            locale={locale}
+            projectName={projectName}
+            onClose={() => setShowRepoAuthority(false)}
+            onConflict={(conflicts: any) => {
+              setConflictData(conflicts);
+              setShowConflictReport(true);
+            }}
+          />
+        </Suspense>
+      )}
+
+      {/* ── CAEOS v4.0: Security Law Panel ── */}
+      {showSecurityLaw && (
+        <Suspense fallback={null}>
+          <SecurityLawPanel
+            blueprint={blueprint}
+            constitution={constitution}
+            locale={locale}
+            onClose={() => setShowSecurityLaw(false)}
+          />
+        </Suspense>
+      )}
+
+      {/* ── CAEOS v4.0: DevSecOps Panel ── */}
+      {showDevSecOps && (
+        <Suspense fallback={null}>
+          <DevSecOpsPanel
+            blueprint={blueprint}
+            constitution={constitution}
+            locale={locale}
+            onClose={() => setShowDevSecOps(false)}
+          />
+        </Suspense>
+      )}
+
+      {/* ── CAEOS v4.0: Quality Law Panel ── */}
+      {showQualityLaw && (
+        <Suspense fallback={null}>
+          <QualityLawPanel
+            blueprint={blueprint}
+            constitution={constitution}
+            locale={locale}
+            onClose={() => setShowQualityLaw(false)}
+          />
+        </Suspense>
+      )}
+
+      {/* ── CAEOS v4.0: Conflict Reporter ── */}
+      {showConflictReport && conflictData && (
+        <Suspense fallback={null}>
+          <ConflictReporter
+            conflicts={conflictData}
+            locale={locale}
+            onClose={() => setShowConflictReport(false)}
+            onResolve={() => setShowConflictReport(false)}
           />
         </Suspense>
       )}

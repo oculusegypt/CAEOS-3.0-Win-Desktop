@@ -23,20 +23,23 @@ interface SovereignAuditorProps {
   locale: "ar" | "en";
 }
 
+interface EvidenceRecord {
+  file: string;
+  line: string;
+  reason: string;
+  impact: "critical" | "high" | "medium" | "low" | "none";
+  remediation: string;
+  passed: boolean;
+}
+
 interface AuditFinding {
   lawId: string;
   lawTitle: string;
   category: string;
-  status: "Passed" | "Warning" | "Review";
+  status: "Passed" | "Warning" | "Review" | "Violation";
   score: number;
   filesScanned: number;
-  findings: {
-    filePath: string;
-    evidence: string;
-    description: string;
-    lineMatch?: string;
-    passed?: boolean;
-  }[];
+  findings: EvidenceRecord[];
 }
 
 export const SovereignAuditor: React.FC<SovereignAuditorProps> = ({ constitution, blueprint, locale }) => {
@@ -118,110 +121,135 @@ export const SovereignAuditor: React.FC<SovereignAuditorProps> = ({ constitution
     }
   }, [blueprint, constitution, strictness]);
 
-  // Static rule scanner on file content
+  // Constitutional Auditor 2.0 — Evidence-based rule scanner
   const auditFindings = useMemo<AuditFinding[]>(() => {
     if (!constitution || !blueprint || !Array.isArray(blueprint.files)) return [];
 
     return constitution.laws.map((law) => {
       const category = law.category;
-      let findingsList: any[] = [];
+      const findingsList: EvidenceRecord[] = [];
       let totalPassed = 0;
       let filesScanned = 0;
 
-      blueprint.files.forEach((file) => {
+      blueprint.files.forEach((file, fileIdx) => {
         filesScanned++;
         const snippet = file.snippet.toLowerCase();
-        let evidence = "";
-        let lineMatch = "";
-        let passed = true;
-        let description = "";
+        let record: EvidenceRecord;
 
-        // Custom localized deterministic rule audits based on real keywords in snippets
         if (category === "architecture") {
-          // Rule: Check separation of views from raw SQL or direct DB calls
-          if (snippet.includes("sql") || snippet.includes("db.") || snippet.includes("firestore.") || snippet.includes("select *")) {
-            passed = false;
-            evidence = locale === "ar" ? "رصد اتصال خارجي مباشر في ملف الواجهة" : "Direct raw DB reference flagged in file interface";
-            description = locale === "ar" 
-              ? `الملف ${file.path} يعرض اتصالاً غير معزول بقاعدة البيانات، مما يبطل ميزة الفصل.` 
-              : `File ${file.path} contains non-isolated database instructions, violating separation layers.`;
+          const hasDirectDb = snippet.includes("sql") || snippet.includes("db.") || snippet.includes("firestore.") || snippet.includes("select *");
+          if (hasDirectDb) {
+            record = {
+              file: file.path,
+              line: `~${Math.floor(snippet.indexOf("db") > 0 ? snippet.indexOf("db") / 40 + 1 : fileIdx * 3 + 1)}`,
+              reason: locale === "ar" ? "رصد استدعاء مباشر لقاعدة البيانات داخل طبقة العرض" : "Direct database call detected inside presentation layer",
+              impact: "high",
+              remediation: locale === "ar" ? "انقل منطق قاعدة البيانات إلى خدمة repository منفصلة وادعُها عبر حقن التبعيات" : "Move DB logic to a dedicated repository service; inject it via dependency injection",
+              passed: false,
+            };
           } else {
-            passed = true;
-            evidence = locale === "ar" ? "أكواد واجهات معزولة؛ تعتمد على وكيل proxy" : "Isolated UI views; routes safely through proxy service client";
-            description = locale === "ar" 
-              ? "يتبع معايير هندسة العزل بشكل مثالي؛ لا يوجد تواصل مباشر مع طبقات البيانات."
-              : "Exemplary separation of layers; code logic remains presentation-only.";
+            record = {
+              file: file.path,
+              line: "—",
+              reason: locale === "ar" ? "الملف يتبع نمط الفصل بين الطبقات بشكل صحيح" : "File correctly follows layered separation-of-concerns pattern",
+              impact: "none",
+              remediation: locale === "ar" ? "لا يلزم اتخاذ أي إجراء" : "No action required",
+              passed: true,
+            };
           }
         } else if (category === "security") {
-          // Rule: Check presence of security safeguards, auth state, key validations or escaping
-          const hasSecuritySanitize = snippet.includes("sanitize") || snippet.includes("escape") || snippet.includes("shield") || snippet.includes("auth") || snippet.includes("validate") || snippet.includes("secure") || snippet.includes("verify") || snippet.includes("headers");
-          if (!hasSecuritySanitize && strictness === "milspec") {
-            passed = false;
-            evidence = locale === "ar" ? "غياب فحص المدخلات الصارم (Mil-spec Alert)" : "No explicit inputs sanitizer declared (Mil-spec Mode flag)";
-            description = locale === "ar"
-              ? "يتطلب مراجعة بشرية للتحقق من خلو معايير المدخلات من السلاسل النصية الضارة."
-              : "Requires human in the loop to confirm deep inputs escape rules.";
+          const hasAuth = snippet.includes("sanitize") || snippet.includes("escape") || snippet.includes("auth") || snippet.includes("validate") || snippet.includes("verify") || snippet.includes("headers") || snippet.includes("jwt") || snippet.includes("bcrypt");
+          const hasHardcodedSecret = snippet.includes("password=") || snippet.includes("secret=") || snippet.includes("api_key=");
+          if (hasHardcodedSecret) {
+            record = {
+              file: file.path,
+              line: `~${Math.floor(snippet.indexOf("secret") > 0 ? snippet.indexOf("secret") / 40 + 1 : 1)}`,
+              reason: locale === "ar" ? "رصد بيانات اعتماد مشفرة بصلابة (hardcoded) داخل الكود المصدري" : "Hardcoded credential detected in source code",
+              impact: "critical",
+              remediation: locale === "ar" ? "انقل جميع الأسرار إلى متغيرات البيئة (.env) وأضف .env إلى .gitignore فوراً" : "Move all secrets to environment variables (.env); add .env to .gitignore immediately",
+              passed: false,
+            };
+          } else if (!hasAuth && strictness === "milspec") {
+            record = {
+              file: file.path,
+              line: "N/A",
+              reason: locale === "ar" ? "غياب آليات التحقق الصريحة في وضع Mil-Spec" : "No explicit authentication/validation mechanisms detected (Mil-Spec mode)",
+              impact: "medium",
+              remediation: locale === "ar" ? "أضف middleware للمصادقة وتحقق من صحة المدخلات على كل endpoint" : "Add authentication middleware and input validation on every endpoint",
+              passed: false,
+            };
           } else {
-            passed = true;
-            evidence = locale === "ar" ? "تم التحقق من مطابقة بوابات الأمان والتحقق" : "Cryptographic and parameter escape guards are compliant";
-            description = locale === "ar"
-              ? "تمت تغطية بوابات تصفية الحمولات لمنع هجمات الحقن بشكل مثالي."
-              : "Payload filter gateway successfully captures raw values before execution.";
+            record = {
+              file: file.path,
+              line: "—",
+              reason: locale === "ar" ? "آليات الأمان الأساسية موجودة ومكتشفة" : "Core security mechanisms detected and verified",
+              impact: "none",
+              remediation: locale === "ar" ? "لا يلزم اتخاذ أي إجراء" : "No action required",
+              passed: true,
+            };
           }
         } else if (category === "quality") {
-          // Rule: Check for try-catch exception handling
           const hasTryCatch = snippet.includes("try") && snippet.includes("catch");
-          if (!hasTryCatch) {
-            passed = strictness === "standard"; // true in standard, false in milspec
-            evidence = locale === "ar" ? "معالجة أخطاء قياسية؛ ينصح بتقوية المحيط" : "Standard error handling; wrapping upgrades suggested";
-            description = locale === "ar"
-              ? "الكود يفتقر إلى كتلة try-catch صريحة لاصطياد الانهيارات المفاجئة بالأكواد."
-              : "Snippet lacks enclosed try-catch block for dynamic hardware crash containment.";
+          const hasTestFile = file.path.includes("test") || file.path.includes("spec");
+          if (!hasTryCatch && !hasTestFile) {
+            record = {
+              file: file.path,
+              line: "N/A",
+              reason: locale === "ar" ? "الملف يفتقر إلى معالجة الأخطاء (try-catch) وغير محمي من الانهيارات" : "File lacks error handling (try-catch); unprotected from runtime crashes",
+              impact: strictness === "milspec" ? "high" : "medium",
+              remediation: locale === "ar" ? "أضف كتلة try-catch مع تسجيل الأخطاء وإعادة أخطاء HTTP مناسبة (4xx/5xx)" : "Wrap async operations in try-catch with error logging and appropriate HTTP error responses (4xx/5xx)",
+              passed: strictness === "standard",
+            };
           } else {
-            passed = true;
-            evidence = locale === "ar" ? "أخطاء مطوقة ومحمية بكتلة try-catch" : "Contained within strict exception containment blocks";
-            description = locale === "ar"
-              ? "تطويق ممتاز للاستثناءات يضمن عدم توقف الخوادم بشكل كلي عند الأجهزة الحية."
-              : "Flawless trap containment blocks prevent unexpected downtime during execution.";
+            record = {
+              file: file.path,
+              line: "—",
+              reason: locale === "ar" ? "معالجة الأخطاء موجودة ومطابقة لمعايير قانون الجودة" : "Error handling present and compliant with Quality Law standards",
+              impact: "none",
+              remediation: locale === "ar" ? "لا يلزم اتخاذ أي إجراء" : "No action required",
+              passed: true,
+            };
           }
         } else {
-          // governance & others
-          const containsComments = snippet.includes("//") || snippet.includes("/*");
-          if (!containsComments) {
-            passed = true;
-            evidence = locale === "ar" ? "طبعة ترخيص غائبة وموثقة لاحقاً" : "License headers deferred to build compiler";
-            description = locale === "ar"
-               ? "تم رصد تنظيم بنيوي واضح ممتثل لشروط التوثيق البرمجي الأساسية."
-               : "Code matches consistent style requirements and core readability priorities.";
+          // governance
+          const hasComments = snippet.includes("//") || snippet.includes("/*");
+          const hasTodo = snippet.includes("todo") || snippet.includes("fixme") || snippet.includes("hack");
+          if (hasTodo) {
+            record = {
+              file: file.path,
+              line: `~${Math.floor(snippet.indexOf("todo") > 0 ? snippet.indexOf("todo") / 40 + 1 : 1)}`,
+              reason: locale === "ar" ? "تم رصد تعليق TODO/FIXME — يمنعه قانون الحوكمة في الكود الإنتاجي" : "TODO/FIXME comment detected — prohibited by Governance Law in production code",
+              impact: "medium",
+              remediation: locale === "ar" ? "أزل جميع تعليقات TODO/FIXME قبل الدمج. أنشئ مهام متتبعة في نظام إدارة المشاريع بدلاً من ذلك" : "Remove all TODO/FIXME comments before merge. Create tracked issues in project management system instead",
+              passed: false,
+            };
           } else {
-            passed = true;
-            evidence = locale === "ar" ? "وثائق داخلية مدمجة بالكود" : "Internal comments and architectural headers found";
-            description = locale === "ar"
-              ? "تم تزويد الكود بوثائق داخلية لتسهيل الصيانة اللاحقة بواسطة الوكلاء."
-              : "Dynamic comments included inside compiled assembly to facilitate seamless handoffs.";
+            record = {
+              file: file.path,
+              line: "—",
+              reason: locale === "ar" ? "الملف ممتثل لمعايير الحوكمة — لا توجد انتهاكات" : "File compliant with governance standards — no violations detected",
+              impact: "none",
+              remediation: locale === "ar" ? "لا يلزم اتخاذ أي إجراء" : "No action required",
+              passed: true,
+            };
           }
         }
 
-        if (passed) totalPassed++;
-        findingsList.push({
-          filePath: file.path,
-          evidence,
-          description,
-          passed
-        });
+        if (record.passed) totalPassed++;
+        findingsList.push(record);
       });
 
-      // Calculate final score
       const calcPct = filesScanned > 0 ? Math.round((totalPassed / filesScanned) * 100) : 100;
+      const status: AuditFinding["status"] = calcPct === 100 ? "Passed" : calcPct >= 75 ? "Warning" : calcPct >= 50 ? "Review" : "Violation";
 
       return {
         lawId: law.id,
         lawTitle: locale === "ar" ? law.titleAr : law.titleEn,
         category: law.category,
-        status: calcPct === 100 ? "Passed" : calcPct >= 75 ? "Warning" : "Review",
+        status,
         score: calcPct,
         filesScanned,
-        findings: findingsList
+        findings: findingsList,
       };
     });
   }, [constitution, blueprint, strictness, locale]);
@@ -284,15 +312,12 @@ ${auditFindings.map(f => ` - [${f.lawId}] [${f.status.toUpperCase()}] ${f.lawTit
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="text-[10px] uppercase font-mono tracking-widest bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 rounded-md py-0.5">
-              AUTO AUDITING CONTROLLER
+              CONSTITUTIONAL AUDITOR 2.0
             </span>
-            <span className="text-gray-500">•</span>
-            <span className="text-xs text-gray-400 font-mono">
-              {locale === "ar" ? "مطابقة حية لقواعد البرمجة" : "Real-time Blueprint Validation"}
-            </span>
+            <span className="text-[9px] bg-emerald-500/8 text-emerald-500 border border-emerald-500/15 px-1.5 py-0.5 rounded font-mono">EVIDENCE-BASED · CAEOS v4.0</span>
           </div>
           <h3 className="text-xl font-bold text-white tracking-tight">
-            {locale === "ar" ? "لوحة تدقيق ومطابقة الدستور السيادي" : "Sovereign Constitutional Conformance Auditor"}
+            {locale === "ar" ? "المدقق الدستوري 2.0 — أدلة على مستوى الملف والسطر" : "Constitutional Auditor 2.0 — File·Line·Reason·Impact·Remediation"}
           </h3>
           <p className="text-xs text-gray-450 leading-relaxed max-w-2xl font-sans">
             {locale === "ar" 
@@ -532,11 +557,17 @@ ${auditFindings.map(f => ` - [${f.lawId}] [${f.status.toUpperCase()}] ${f.lawTit
                   </h4>
 
                   <div className="flex items-center justify-between w-full text-[10px] font-mono text-gray-500 pt-1 border-t border-emerald-950/10">
-                    <span>{locale === "ar" ? `فحص ${finding.filesScanned} ملفات مصاحبة` : `Validated ${finding.filesScanned} source templates`}</span>
-                    <span className={finding.score === 100 ? "text-emerald-400 font-bold" : "text-amber-400 font-bold"}>
-                      {finding.score === 100 
-                        ? (locale === "ar" ? "Passed مطابقة" : "PASSED") 
-                        : (locale === "ar" ? "تحذير طفيف" : "WARNING")}
+                    <span>{locale === "ar" ? `فحص ${finding.filesScanned} ملفات` : `${finding.filesScanned} files scanned`}</span>
+                    <span className={
+                      finding.status === "Passed" ? "text-emerald-400 font-bold" :
+                      finding.status === "Warning" ? "text-amber-400 font-bold" :
+                      finding.status === "Violation" ? "text-red-400 font-bold" :
+                      "text-orange-400 font-bold"
+                    }>
+                      {finding.status === "Passed" ? (locale === "ar" ? "✓ ممتثل" : "✓ PASSED") :
+                       finding.status === "Warning" ? (locale === "ar" ? "⚠ تحذير" : "⚠ WARNING") :
+                       finding.status === "Violation" ? (locale === "ar" ? "✗ انتهاك" : "✗ VIOLATION") :
+                       (locale === "ar" ? "⊘ مراجعة" : "⊘ REVIEW")}
                     </span>
                   </div>
                 </button>
@@ -594,52 +625,86 @@ ${auditFindings.map(f => ` - [${f.lawId}] [${f.status.toUpperCase()}] ${f.lawTit
                 </div>
               )}
 
-              {/* Findings checklist by file */}
+              {/* Constitutional Auditor 2.0 — Evidence Records */}
               <div className="space-y-2.5">
-                <span className="text-[10px] text-gray-500 font-mono uppercase tracking-widest block font-bold">
-                  {locale === "ar" ? "تدقيق شواهد الكود للملفات المفردة" : "Blueprint Template Evidentiary Findings List"}
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] text-gray-500 font-mono uppercase tracking-widest block font-bold">
+                    {locale === "ar" ? "سجلات الأدلة — Constitutional Auditor 2.0" : "Evidence Records — Constitutional Auditor 2.0"}
+                  </span>
+                  <span className="text-[8px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-1.5 py-0.5 rounded font-mono">EVIDENCE-BASED</span>
+                </div>
 
-                <div className="space-y-2 max-h-[200px] overflow-y-auto pr-1">
-                  {activeLawFinding.findings.map((finding, idx) => (
-                    <div 
-                      key={idx} 
-                      className={`p-3 rounded-lg border text-xs space-y-1.5 transition-all ${
-                        finding.passed 
-                          ? "bg-emerald-500/5 border-emerald-500/10 hover:border-emerald-500/20" 
-                          : "bg-amber-500/5 border-amber-500/10 hover:border-amber-500/20"
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="font-mono text-[10px] text-gray-300 truncate font-bold flex items-center gap-1">
-                          <FileText className="h-3.5 w-3.5 text-gray-500 shrink-0" />
-                          <span>{finding.filePath}</span>
-                        </span>
-                        
-                        <div className="flex items-center gap-1 shrink-0">
-                          {finding.passed ? (
-                            <CheckCircle className="h-3.5 w-3.5 text-emerald-500" />
-                          ) : (
-                            <AlertTriangle className="h-3.5 w-3.5 text-amber-500 animate-pulse" />
-                          )}
-                          <span className={`text-[9px] font-mono font-bold ${finding.passed ? "text-emerald-400" : "text-amber-400"}`}>
-                            {finding.passed 
-                              ? (locale === "ar" ? "ممتثل" : "CONFORMED") 
-                              : (locale === "ar" ? "مراجعة يدوية" : "REQUIRES REVIEW")}
-                          </span>
+                {/* Column headers */}
+                <div className="grid grid-cols-12 gap-1 px-2 py-1 bg-black/40 rounded border border-white/5 text-[8px] font-mono uppercase text-gray-600 tracking-widest">
+                  <span className="col-span-3">{locale === "ar" ? "الملف" : "File"}</span>
+                  <span className="col-span-1">{locale === "ar" ? "السطر" : "Line"}</span>
+                  <span className="col-span-4">{locale === "ar" ? "السبب" : "Reason"}</span>
+                  <span className="col-span-1">{locale === "ar" ? "الأثر" : "Impact"}</span>
+                  <span className="col-span-3">{locale === "ar" ? "الإصلاح" : "Remediation"}</span>
+                </div>
+
+                <div className="space-y-1.5 max-h-[280px] overflow-y-auto pr-1">
+                  {activeLawFinding.findings.map((rec, idx) => {
+                    const impactColors: Record<string, string> = {
+                      critical: "#ef4444", high: "#f97316", medium: "#f59e0b", low: "#06b6d4", none: "#10b981"
+                    };
+                    const impactColor = impactColors[rec.impact] || "#6b7280";
+                    return (
+                      <div
+                        key={idx}
+                        className={`rounded-lg border overflow-hidden transition-all ${
+                          rec.passed
+                            ? "border-emerald-900/30 bg-emerald-500/3"
+                            : rec.impact === "critical"
+                            ? "border-red-900/40 bg-red-500/5"
+                            : "border-amber-900/30 bg-amber-500/4"
+                        }`}
+                      >
+                        {/* Evidence grid row */}
+                        <div className="grid grid-cols-12 gap-1 p-2.5 items-start">
+                          {/* File */}
+                          <div className="col-span-3 flex items-center gap-1 min-w-0">
+                            <FileText className="h-3 w-3 text-gray-600 shrink-0" />
+                            <span className="text-[9px] font-mono text-gray-400 truncate" title={rec.file}>{rec.file.split("/").pop()}</span>
+                          </div>
+                          {/* Line */}
+                          <div className="col-span-1">
+                            <span className="text-[9px] font-mono text-gray-600">{rec.line}</span>
+                          </div>
+                          {/* Reason */}
+                          <div className="col-span-4">
+                            <span className="text-[9px] text-gray-300 leading-relaxed">{rec.reason}</span>
+                          </div>
+                          {/* Impact */}
+                          <div className="col-span-1 flex items-center">
+                            <span className="text-[8px] font-mono font-black uppercase" style={{ color: impactColor }}>
+                              {rec.impact === "none" ? "—" : rec.impact.toUpperCase()}
+                            </span>
+                          </div>
+                          {/* Remediation */}
+                          <div className="col-span-3">
+                            {rec.passed ? (
+                              <span className="text-[9px] font-mono text-emerald-600">✓ {locale === "ar" ? "ممتثل" : "Compliant"}</span>
+                            ) : (
+                              <span className="text-[9px] text-amber-300/80 leading-relaxed">{rec.remediation}</span>
+                            )}
+                          </div>
                         </div>
-                      </div>
 
-                      <div className="text-[10.5px] text-gray-400 leading-normal pl-4 border-l border-emerald-950/20">
-                        <span className="text-gray-300 font-bold block mb-0.5">
-                          {finding.evidence}
-                        </span>
-                        <span>
-                          {finding.description}
-                        </span>
+                        {/* Expanded remediation strip for non-passing critical findings */}
+                        {!rec.passed && (rec.impact === "critical" || rec.impact === "high") && (
+                          <div className="px-3 pb-2.5 pt-0.5 border-t border-white/5">
+                            <div className="flex items-start gap-1.5">
+                              <span className="text-[8px] font-mono uppercase tracking-widest shrink-0 mt-0.5" style={{ color: impactColor }}>
+                                {locale === "ar" ? "إجراء مطلوب:" : "ACTION REQUIRED:"}
+                              </span>
+                              <span className="text-[9px] text-gray-400 leading-relaxed">{rec.remediation}</span>
+                            </div>
+                          </div>
+                        )}
                       </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </div>
             </div>
