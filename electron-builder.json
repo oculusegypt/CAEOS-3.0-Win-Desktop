@@ -1,0 +1,45 @@
+{
+  "appId": "com.caeos.sovereign",
+  "productName": "CAEOS",
+  "copyright": "Copyright © 2026 CAEOS Project",
+  "directories": {
+    "output": "electron-app/release",
+    "buildResources": "build-resources"
+  },
+  "files": [
+    "dist/**/*",
+    "electron/**/*",
+    "node_modules/**/*",
+    "public/**/*",
+    "!node_modules/.cache/**/*",
+    "!**/*.map"
+  ],
+  "asar": true,
+  "asarUnpack": [
+    "dist/**/*",
+    "node_modules/pg/**/*",
+    "node_modules/pg-native/**/*",
+    "node_modules/fsevents/**/*"
+  ],
+  "win": {
+    "target": [
+      { "target": "zip", "arch": ["x64"] }
+    ],
+    "icon": "public/icon.ico"
+  },
+  "mac": {
+    "target": [
+      { "target": "zip", "arch": ["x64"] }
+    ],
+    "icon": "public/icon.icns",
+    "category": "public.app-category.developer-tools"
+  },
+  "linux": {
+    "target": [
+      { "target": "AppImage", "arch": ["x64"] }
+    ],
+    "icon": "public/icon.png",
+    "category": "Development"
+  },
+  "publish": null
+}
