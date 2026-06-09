@@ -265,7 +265,7 @@ export function CollaborationHub({
               className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold text-white border border-[#0c1220]"
               style={{ backgroundColor: u.color, marginLeft: i > 0 ? "-4px" : "0" }}
             >
-              {u.name?.charAt(0)}
+              {(u as any).name?.charAt(0)}
             </div>
           ))}
           {totalOnline > 3 && (

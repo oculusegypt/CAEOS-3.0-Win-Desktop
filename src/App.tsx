@@ -122,6 +122,8 @@ const TimelineView        = lazy(() => import("./components/TimelineView").then(
 const TechDebtModal       = lazy(() => import("./components/TechDebtModal").then(m => ({ default: m.TechDebtModal })));
 const PRDescModal         = lazy(() => import("./components/PRDescModal").then(m => ({ default: m.PRDescModal })));
 const ADRModal            = lazy(() => import("./components/ADRModal").then(m => ({ default: m.ADRModal })));
+const GovernanceLawPanel  = lazy(() => import("./components/GovernanceLawPanel").then(m => ({ default: m.GovernanceLawPanel })));
+const AutonomousExecutionMode = lazy(() => import("./components/AutonomousExecutionMode").then(m => ({ default: m.AutonomousExecutionMode })));
 const READMEModal         = lazy(() => import("./components/READMEModal").then(m => ({ default: m.READMEModal })));
 const ConstitutionCoach   = lazy(() => import("./components/ConstitutionCoach").then(m => ({ default: m.default })));
 const BadgeModal          = lazy(() => import("./components/BadgeModal").then(m => ({ default: m.default })));
@@ -232,6 +234,8 @@ export default function App() {
   const [showQualityLaw, setShowQualityLaw] = useState<boolean>(false);
   const [showConflictReport, setShowConflictReport] = useState<boolean>(false);
   const [conflictData, setConflictData] = useState<any>(null);
+  const [showGovLaw, setShowGovLaw] = useState<boolean>(false);
+  const [showAutoExec, setShowAutoExec] = useState<boolean>(false);
   const [keysBannerDismissed, setKeysBannerDismissed] = useState<boolean>(() => {
     try { return localStorage.getItem("caeos_keys_banner_dismissed") === "1"; } catch { return false; }
   });
@@ -415,7 +419,7 @@ export default function App() {
     try {
       const res = await fetch("/api/export/eslint", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ constitution, projectName, techStack: decisions?.[0]?.recommendation || "TypeScript" }),
+        body: JSON.stringify({ constitution, projectName, techStack: decisions?.[0]?.options?.[0]?.name || "TypeScript" }),
       });
       if (!res.ok) throw new Error("ESLint export failed");
       const blob = await res.blob();
@@ -2572,6 +2576,8 @@ export default function App() {
                     { icon: "🔒", labelAr: "قانون الأمان", labelEn: "Security Law", onClick: () => setShowSecurityLaw(true), color: "#ef4444" },
                     { icon: "⚙️", labelAr: "قانون DevSecOps", labelEn: "DevSecOps Law", onClick: () => setShowDevSecOps(true), color: "#f97316" },
                     { icon: "🧪", labelAr: "قانون الجودة ≥85%", labelEn: "Quality Law ≥85%", onClick: () => setShowQualityLaw(true), color: "#8b5cf6" },
+                    { icon: "⚖️", labelAr: "قانون الحوكمة", labelEn: "Governance Law", onClick: () => setShowGovLaw(true), color: "#6366f1" },
+                    { icon: "🤖", labelAr: "وضع التنفيذ الذاتي", labelEn: "Autonomous Mode", onClick: () => setShowAutoExec(true), color: "#06b6d4" },
                     { icon: "⚡", labelAr: "خط الأنابيب 12 مرحلة", labelEn: "12-Phase Pipeline", onClick: () => document.getElementById("pipeline_tracker")?.scrollIntoView({ behavior: "smooth" }), color: "#f59e0b" },
                   ].map((btn, i) => (
                     <button
@@ -3161,7 +3167,7 @@ export default function App() {
                       </div>
                       <div className="flex-1 overflow-auto p-5">
                         <Suspense fallback={<div className="text-center py-10 text-gray-600 font-mono text-xs">Loading...</div>}>
-                          <TimelineView blueprint={blueprint} constitution={constitution} decisions={answers} projectName={projectName} locale={locale} />
+                          <TimelineView blueprint={blueprint} constitution={constitution} decisions={Object.values(answers)} projectName={projectName} locale={locale} />
                         </Suspense>
                       </div>
                     </div>
@@ -4022,7 +4028,7 @@ export default function App() {
             locale={locale}
             addToast={addToast}
             onPickWinner={(_side, arch) => {
-              addToast(locale === "ar" ? `✅ تم اختيار ${arch.name} كمعمارية مرجعية` : `✅ ${arch.name} selected as reference architecture`, "success");
+              addToast("success", locale === "ar" ? `✅ تم اختيار ${arch.name} كمعمارية مرجعية` : `✅ ${arch.name} selected as reference architecture`);
             }}
             onClose={() => setShowDebate(false)}
           />
@@ -4738,6 +4744,31 @@ export default function App() {
             locale={locale}
             onClose={() => setShowConflictReport(false)}
             onResolve={() => setShowConflictReport(false)}
+          />
+        </Suspense>
+      )}
+
+      {/* ── CAEOS v4.0: Governance Law Panel ── */}
+      {showGovLaw && (
+        <Suspense fallback={null}>
+          <GovernanceLawPanel
+            blueprint={blueprint}
+            constitution={constitution}
+            locale={locale}
+            onClose={() => setShowGovLaw(false)}
+          />
+        </Suspense>
+      )}
+
+      {/* ── CAEOS v4.0: Autonomous Execution Mode ── */}
+      {showAutoExec && (
+        <Suspense fallback={null}>
+          <AutonomousExecutionMode
+            blueprint={blueprint}
+            constitution={constitution}
+            projectName={projectName}
+            locale={locale}
+            onClose={() => setShowAutoExec(false)}
           />
         </Suspense>
       )}

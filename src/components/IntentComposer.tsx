@@ -201,7 +201,7 @@ interface IntentComposerProps {
   systemType: string;
   setSystemType: (v: string) => void;
   rawIntent: string;
-  setRawIntent: (v: string) => void;
+  setRawIntent: (v: string | ((prev: string) => string)) => void;
   locale: "ar" | "en";
   onSubmit: () => void;
   loading: boolean;

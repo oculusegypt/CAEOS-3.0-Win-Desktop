@@ -48,7 +48,7 @@ const DOMAIN_ICONS: Record<string, string> = {
   EdTech: "📚", Government: "🏛️", Gaming: "🎮", General: "⚙️",
 };
 
-const cardVariants = {
+const cardVariants: import("framer-motion").Variants = {
   hidden: { opacity: 0, y: 20, scale: 0.97 },
   visible: (i: number) => ({
     opacity: 1, y: 0, scale: 1,
